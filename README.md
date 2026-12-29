@@ -34,6 +34,8 @@ Render asks for `GROQ_API_KEY` and `LANGSMITH_API_KEY` and generates `APP_API_KE
 Invoke-RestMethod https://<your-service>.onrender.com/verify -Method Post -Headers @{"X-Api-Key"="<APP_API_KEY>"} -ContentType "application/json" -Body '{"claim":"We are ISO 42001 certified."}'
 ```
 
+To hold a conversation with the hosted agent, set `APP_API_KEY` in `.env` and run `python chat.py`. `python ask.py` checks single claims.
+
 Runs are traced to the LangSmith project `claims-auditor`. Accounts in the EU region also need `LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com`.
 The local log files are lost whenever a free service restarts or sleeps.
 

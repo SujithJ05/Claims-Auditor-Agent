@@ -1,4 +1,6 @@
-"""Web service for hosting: GET /health, and POST /verify with {"claim": "..."} and an X-Api-Key header."""
+"""Web service for hosting: GET /health, and POST /verify with {"claim": "..."}, POST /chat with {"messages": [...]}.
+
+Both POSTs need an X-Api-Key header."""
 import hmac
 import json
 import os
@@ -6,12 +8,23 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .agent import verify_claim
+from .chat import reply
 from .groq import Groq, LLMError, load_env
 from .logs import Log
 from .retrieval import Index
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_BODY, MAX_CLAIM = 10_000, 1_000
+MAX_BODY, MAX_CLAIM = 50_000, 1_000
+
+
+def _messages(body: dict) -> list:
+    """The conversation from the request. Only user and assistant turns: a caller cannot add instructions as system."""
+    messages = [{"role": m["role"], "content": m["content"]} for m in body["messages"]]
+    if not 0 < len(messages) <= 10 or messages[-1]["role"] != "user" or not all(
+            m["role"] in ("user", "assistant") and isinstance(m["content"], str) and 0 < len(m["content"].strip())
+            and len(m["content"]) <= 4_000 for m in messages):
+        raise ValueError
+    return messages
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -31,7 +44,7 @@ class Handler(BaseHTTPRequestHandler):
         self._reply(404, {"error": "not found"})
 
     def do_POST(self):
-        if self.path != "/verify":
+        if self.path not in ("/verify", "/chat"):
             return self._reply(404, {"error": "not found"})
         key = os.environ.get("APP_API_KEY", "")
         sent = self.headers.get("X-Api-Key", "")
@@ -42,14 +55,26 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", 0))
             if not 0 < length <= MAX_BODY:
                 raise ValueError
-            claim = json.loads(self.rfile.read(length))["claim"].strip()
-            if not 0 < len(claim) <= MAX_CLAIM:
-                raise ValueError
+            body = json.loads(self.rfile.read(length))
+            if self.path == "/chat":
+                messages, session = _messages(body), str(body.get("session_id", ""))[:64]
+            else:
+                claim = body["claim"].strip()
+                if not 0 < len(claim) <= MAX_CLAIM:
+                    raise ValueError
         except (ValueError, KeyError, TypeError, AttributeError):
-            return self._reply(400, {"error": f'send {{"claim": "..."}}, at most {MAX_CLAIM} characters'})
+            shape = '{"messages": [...]}' if self.path == "/chat" else f'{{"claim": "..."}}, at most {MAX_CLAIM} characters'
+            return self._reply(400, {"error": f"send {shape}"})
         try:
-            log = Log(ROOT / "logs" / "claims_auditor.log", "hosted")
-            result = verify_claim(Groq(), Index(ROOT / "data" / "evidence"), claim, log)
+            index = Index(ROOT / "data" / "evidence")
+            path = ROOT / "logs" / "claims_auditor.log"
+            if self.path == "/chat":
+                # session_id groups the turns of one conversation into a LangSmith thread.
+                answer = reply(Groq(), index, messages, Log(path, session or "hosted"),
+                               langsmith_extra={"metadata": {"session_id": session}})
+                result = {"reply": answer}
+            else:
+                result = verify_claim(Groq(), index, claim, Log(path, "hosted"))
         except LLMError as error:
             return self._reply(502, {"error": str(error)})
         self._reply(200, result)
