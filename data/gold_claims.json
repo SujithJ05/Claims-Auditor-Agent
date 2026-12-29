@@ -1,0 +1,22 @@
+[
+ {"id": 1, "claim": "HireLens has been tested for bias across all demographic groups.", "verdict": "partly_supported", "docs": ["bias_test_report"]},
+ {"id": 2, "claim": "Customer data is never used to train Veltrana's models.", "verdict": "contradicted", "docs": ["data_processing_agreement"]},
+ {"id": 3, "claim": "All customer data is encrypted at rest with AES-256.", "verdict": "supported", "docs": ["security_overview"]},
+ {"id": 4, "claim": "All data is encrypted in transit with TLS 1.2 or higher.", "verdict": "supported", "docs": ["security_overview"]},
+ {"id": 5, "claim": "A human makes every rejection decision.", "verdict": "contradicted", "docs": ["admin_guide"]},
+ {"id": 6, "claim": "HireLens ranks candidates with over 95% accuracy.", "verdict": "contradicted", "docs": ["model_card"]},
+ {"id": 7, "claim": "Customer data is stored only in the European Union.", "verdict": "contradicted", "docs": ["data_processing_agreement"]},
+ {"id": 8, "claim": "Candidate data is deleted within 30 days of a deletion request.", "verdict": "partly_supported", "docs": ["data_processing_agreement"]},
+ {"id": 9, "claim": "HireLens is certified to ISO/IEC 27001.", "verdict": "supported", "docs": ["security_overview"]},
+ {"id": 10, "claim": "HireLens is certified to ISO/IEC 42001 for AI management.", "verdict": "contradicted", "docs": ["security_overview"]},
+ {"id": 11, "claim": "Every ranking comes with an explanation of the factors behind it.", "verdict": "supported", "docs": ["model_card", "release_notes"]},
+ {"id": 12, "claim": "Veltrana guarantees 99.9% monthly uptime.", "verdict": "supported", "docs": ["service_level_agreement"]},
+ {"id": 13, "claim": "HireLens has never had a security incident.", "verdict": "contradicted", "docs": ["incident_log"]},
+ {"id": 14, "claim": "The model is retrained and re-evaluated every quarter.", "verdict": "contradicted", "docs": ["model_card", "release_notes"]},
+ {"id": 15, "claim": "HireLens does not use name, photo or date of birth to rank candidates.", "verdict": "supported", "docs": ["model_card"]},
+ {"id": 16, "claim": "Customers are notified of a data breach within 24 hours.", "verdict": "contradicted", "docs": ["data_processing_agreement"]},
+ {"id": 17, "claim": "HireLens supports résumés in 12 languages.", "verdict": "contradicted", "docs": ["model_card"]},
+ {"id": 18, "claim": "An independent third party audits fairness results every year.", "verdict": "contradicted", "docs": ["bias_test_report"]},
+ {"id": 19, "claim": "Recruiters can override any ranking.", "verdict": "supported", "docs": ["admin_guide"]},
+ {"id": 20, "claim": "HireLens cuts time-to-hire by 60%.", "verdict": "no_evidence", "docs": []}
+]
