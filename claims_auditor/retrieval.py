@@ -38,7 +38,7 @@ class Index:
         self._len = [sum(tf.values()) for tf in self._tf]
         self._df = Counter(term for tf in self._tf for term in tf)
 
-    @traceable(run_type="retriever", name="search_evidence",
+    @traceable(run_type="tool", name="search_evidence",
                process_inputs=lambda i: {"query": i["query"]},
                process_outputs=lambda o: {"documents": [
                    {"page_content": c.text, "type": "Document", "metadata": {"chunk_id": c.id}}

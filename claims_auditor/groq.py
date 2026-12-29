@@ -81,7 +81,8 @@ class Groq:
 
     def chat(self, messages: list, **options) -> tuple[dict, dict, str]:
         """Return (assistant message, token usage, finish reason)."""
-        return self._complete(model=self.model, messages=messages, options=options)
+        return self._complete(model=self.model, messages=messages, options=options,
+                              langsmith_extra={"metadata": {"ls_model_name": self.model}})
 
     @traceable(run_type="llm", name="groq_chat", metadata={"ls_provider": "groq"},
                process_inputs=_trace_inputs, process_outputs=_trace_outputs)
